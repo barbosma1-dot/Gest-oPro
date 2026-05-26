@@ -1,0 +1,8 @@
+{
+  "name": "Remix: Gestão Pro",
+  "description": "Sistema completo de PDV e gestão de estoque para lanchonetes e livrarias, com controle de caixa diário e diversos meios de pagamento.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
