@@ -182,8 +182,8 @@ export const useAppStore = create<AppState>((set, get) => ({
       return;
     }
 
-    // Auto-promote barbosma3@gmail.com to admin as requested
-    if (user.email === 'barbosma3@gmail.com' && currentProfile.role !== 'admin') {
+    // Auto-promote barbosma3@gmail.com and barbosma1@gmail.com to admin as requested
+    if ((user.email === 'barbosma3@gmail.com' || user.email === 'barbosma1@gmail.com') && currentProfile.role !== 'admin') {
       try {
         console.log('Tentando auto-promoção para admin...');
         const { error: updateError } = await supabase
@@ -205,7 +205,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     set({ profile: currentProfile });
 
     // Fetch Branches if admin
-    if (user.email === 'barbosma3@gmail.com' || currentProfile.role === 'admin' || currentProfile.role === 'gerente') {
+    if (user.email === 'barbosma3@gmail.com' || user.email === 'barbosma1@gmail.com' || currentProfile.role === 'admin' || currentProfile.role === 'gerente') {
       get().fetchBranches();
     }
 

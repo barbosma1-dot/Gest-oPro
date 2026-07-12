@@ -25,7 +25,7 @@ export function Settings({ initialTab = 'profile' }: SettingsProps) {
     setActiveSettingsTab(initialTab);
   }, [initialTab]);
 
-  const isAdmin = (profile?.role === 'admin' || profile?.role === 'gerente' || userEmail === 'barbosma3@gmail.com');
+  const isAdmin = (profile?.role === 'admin' || profile?.role === 'gerente' || userEmail === 'barbosma3@gmail.com' || userEmail === 'barbosma1@gmail.com');
 
   useEffect(() => {
     if (profile?.branch_id && supabase) {
