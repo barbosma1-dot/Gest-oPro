@@ -23,27 +23,89 @@ export default function App() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Check initial session
-    supabase?.auth.getSession().then(({ data: { session } }) => {
+    const handleSSOAndLoad = async () => {
+      if (!supabase) {
+        setLoading(false);
+        return;
+      }
+
+      // 1. Get tokens from Hash or Query String
+      let accessToken: string | null = null;
+      let refreshToken: string | null = null;
+
+      if (window.location.hash) {
+        const hashParams = new URLSearchParams(window.location.hash.substring(1));
+        accessToken = hashParams.get('access_token');
+        refreshToken = hashParams.get('refresh_token');
+      }
+
+      if (!accessToken || !refreshToken) {
+        const queryParams = new URLSearchParams(window.location.search);
+        accessToken = queryParams.get('access_token');
+        refreshToken = queryParams.get('refresh_token');
+      }
+
+      if (accessToken && refreshToken) {
+        try {
+          const { data, error } = await supabase.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken
+          });
+
+          if (error) {
+            console.error("Erro no SSO Supabase setSession:", error);
+          } else if (data.session) {
+            setUser(data.session.user);
+            initialize();
+          }
+        } catch (err) {
+          console.error("Falha ao processar SSO:", err);
+        } finally {
+          // Clear parameters from the URL
+          try {
+            const url = new URL(window.location.href);
+            url.searchParams.delete('access_token');
+            url.searchParams.delete('refresh_token');
+            
+            if (url.hash) {
+              const hashParams = new URLSearchParams(url.hash.substring(1));
+              hashParams.delete('access_token');
+              hashParams.delete('refresh_token');
+              const newHash = hashParams.toString();
+              url.hash = newHash ? `#${newHash}` : '';
+            }
+            window.history.replaceState({}, document.title, url.toString());
+          } catch (e) {
+            console.error("Erro ao limpar URL:", e);
+          }
+        }
+      }
+
+      // Check final/current session state
+      const { data: { session } } = await supabase.auth.getSession();
       setUser(session?.user ?? null);
       if (session?.user) {
         initialize();
       }
       setLoading(false);
-    });
+    };
+
+    handleSSOAndLoad();
 
     // Listen for changes
-    const { data: { subscription } } = supabase!.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
-      if (session?.user) {
-        initialize();
-      } else {
-        useAppStore.getState().reset();
-      }
-      setLoading(false);
-    });
+    if (supabase) {
+      const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+        setUser(session?.user ?? null);
+        if (session?.user) {
+          initialize();
+        } else {
+          useAppStore.getState().reset();
+        }
+        setLoading(false);
+      });
 
-    return () => subscription.unsubscribe();
+      return () => subscription.unsubscribe();
+    }
   }, [initialize]);
 
   const navItems = [
