@@ -85,9 +85,7 @@ export function Auth() {
         </div>
         
         <div className="relative z-10 max-w-lg">
-          <div className="mb-8 inline-flex items-center gap-3 bg-white text-black px-6 py-3 rounded-full font-black text-xl italic uppercase tracking-tighter shadow-2xl">
-            🛒 Gestão Pro
-          </div>
+          <img src="/logo-white.png" alt="Gestão Pro Sh" className="mb-8 w-56 h-auto" />
           <h1 className="text-6xl font-black text-white mb-6 leading-[0.9]">Sua empresa, seu controle.</h1>
           <p className="text-zinc-400 text-lg leading-relaxed font-medium">
             Gestão multi-filiais simplificada. Controle estoque, vendas e usuários em uma única plataforma robusta.
@@ -103,9 +101,7 @@ export function Auth() {
           className="w-full max-w-md"
         >
           <div className="mb-8 md:hidden text-center">
-             <span className="inline-flex items-center gap-2 font-black text-2xl tracking-tighter mb-2">
-               🛒 Gestão Pro
-             </span>
+             <img src="/logo-black.png" alt="Gestão Pro Sh" className="mx-auto w-40 h-auto" />
           </div>
 
           <h2 className="text-3xl font-black text-black mb-2">

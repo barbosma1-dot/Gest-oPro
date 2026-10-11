@@ -136,7 +136,7 @@ export default function App() {
       <div className="h-screen w-full flex items-center justify-center bg-black">
         <div className="flex flex-col items-center gap-4">
           <div className="w-12 h-12 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
-          <span className="text-white font-black uppercase tracking-widest text-xs">Carregando Gestão Pro...</span>
+          <img src="/logo-white.png" alt="Gestão Pro Sh" className="w-32 h-auto" />
         </div>
       </div>
     );
@@ -210,7 +210,11 @@ export default function App() {
         isSidebarOpen ? "md:w-64" : "md:w-20"
       )}>
         <div className="hidden md:flex p-6 items-center justify-between">
-          {isSidebarOpen && <h1 className="font-black text-2xl tracking-tighter text-black uppercase italic">🛒 Gestão Pro</h1>}
+          {isSidebarOpen ? (
+            <h1 className="bg-black rounded-2xl p-3"><img src="/logo-white.png" alt="Gestão Pro Sh" className="h-16 w-auto" /></h1>
+          ) : (
+            <img src="/mark-black.png" alt="Gestão Pro Sh" className="w-8 h-8" />
+          )}
           <button onClick={() => setIsSidebarOpen(!isSidebarOpen)} className="p-2 hover:bg-gray-100 rounded-lg">
             {isSidebarOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
@@ -346,7 +350,7 @@ export default function App() {
                   step="0.01"
                   value={initialBalance}
                   onChange={(e) => setInitialBalance(e.target.value)}
-                  className="w-full pl-12 pr-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+                  className="w-full pl-12 pr-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-zinc-800 focus:border-transparent outline-none"
                   autoFocus
                 />
               </div>
@@ -360,7 +364,7 @@ export default function App() {
                 </button>
                 <button 
                   type="submit"
-                  className="flex-1 py-3 px-4 bg-blue-600 text-white rounded-xl font-semibold hover:bg-blue-700 transition-colors shadow-lg shadow-blue-200"
+                  className="flex-1 py-3 px-4 bg-black text-white rounded-xl font-semibold hover:bg-zinc-800 transition-colors shadow-lg shadow-zinc-300"
                 >
                   Abrir Agora
                 </button>
