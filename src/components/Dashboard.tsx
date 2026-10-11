@@ -76,9 +76,9 @@ export function Dashboard() {
 
   // Chart Data: Payment Methods
   const paymentData = [
-    { name: 'Dinheiro', value: paymentTotals.dinheiro, color: '#10b981' },
-    { name: 'Cartão', value: paymentTotals.cartao, color: '#3b82f6' },
-    { name: 'PIX', value: paymentTotals.pix, color: '#8b5cf6' },
+    { name: 'Dinheiro', value: paymentTotals.dinheiro, color: '#000000' },
+    { name: 'Cartão', value: paymentTotals.cartao, color: '#52525b' },
+    { name: 'PIX', value: paymentTotals.pix, color: '#a1a1aa' },
   ].filter(d => d.value > 0);
 
   // Chart Data: Top Products
@@ -108,7 +108,7 @@ export function Dashboard() {
     .map(([name, value]) => ({ name, value }))
     .sort((a, b) => b.value - a.value);
 
-  const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'];
+  const COLORS = ['#000000', '#3f3f46', '#71717a', '#a1a1aa', '#d4d4d8', '#e4e4e7'];
 
   const expectedCashOnHand = (currentSession?.opening_balance || 0) + paymentTotals.dinheiro;
   const cashDifference = actualCash ? parseFloat(actualCash) - expectedCashOnHand : 0;
@@ -169,7 +169,7 @@ export function Dashboard() {
             {cashDifference !== 0 && actualCash && (
               <div className={cn(
                 "p-3 rounded-xl mb-6 text-xs font-bold",
-                cashDifference > 0 ? "bg-blue-50 text-blue-700" : "bg-red-50 text-red-700"
+                cashDifference > 0 ? "bg-zinc-100 text-zinc-800" : "bg-red-50 text-red-700"
               )}>
                 Atenção: Existe uma {cashDifference > 0 ? 'sobra' : 'quebra'} de {formatCurrency(Math.abs(cashDifference))}
               </div>
@@ -240,15 +240,15 @@ export function Dashboard() {
 
       {/* Cash In Hand Tallying */}
       {currentSession && (
-        <section className="bg-white p-5 md:p-6 rounded-3xl border-2 border-blue-100 shadow-sm overflow-hidden relative">
+        <section className="bg-white p-5 md:p-6 rounded-3xl border-2 border-zinc-200 shadow-sm overflow-hidden relative">
           <div className="absolute top-0 right-0 p-4 opacity-5">
-            <Banknote size={80} className="text-blue-600" />
+            <Banknote size={80} className="text-zinc-900" />
           </div>
           
           <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-6 md:gap-10">
             <div className="flex-1 space-y-2">
-              <h3 className="font-bold text-blue-900 text-lg flex items-center gap-2">
-                <Banknote size={24} className="text-blue-500" />
+              <h3 className="font-bold text-zinc-900 text-lg flex items-center gap-2">
+                <Banknote size={24} className="text-zinc-800" />
                 Dinheiro em Caixa (Espécie)
               </h3>
               <p className="text-sm text-gray-500 leading-relaxed group">
@@ -258,9 +258,9 @@ export function Dashboard() {
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full lg:w-auto">
-              <div className="bg-blue-50/50 p-4 rounded-2xl border border-blue-50">
-                <div className="text-[10px] font-black uppercase text-blue-400 mb-1 tracking-widest">Saldo Esperado</div>
-                <div className="text-2xl font-black text-blue-900 font-mono">{formatCurrency(expectedCashOnHand)}</div>
+              <div className="bg-zinc-100/50 p-4 rounded-2xl border border-zinc-100">
+                <div className="text-[10px] font-black uppercase text-zinc-400 mb-1 tracking-widest">Saldo Esperado</div>
+                <div className="text-2xl font-black text-zinc-900 font-mono">{formatCurrency(expectedCashOnHand)}</div>
               </div>
               
               <div className="space-y-1.5">
@@ -272,7 +272,7 @@ export function Dashboard() {
                     placeholder="Contar dinheiro..."
                     value={actualCash}
                     onChange={(e) => setActualCash(e.target.value)}
-                    className="w-full lg:w-48 pl-12 pr-4 py-3.5 bg-gray-50 border border-gray-200 rounded-2xl focus:ring-2 focus:ring-blue-600 focus:bg-white transition-all outline-none font-bold text-lg"
+                    className="w-full lg:w-48 pl-12 pr-4 py-3.5 bg-gray-50 border border-gray-200 rounded-2xl focus:ring-2 focus:ring-zinc-900 focus:bg-white transition-all outline-none font-bold text-lg"
                   />
                 </div>
               </div>
@@ -285,7 +285,7 @@ export function Dashboard() {
                 className={cn(
                   "px-6 py-5 rounded-3xl font-bold flex flex-col items-center justify-center min-w-[140px] shadow-sm border",
                   cashDifference === 0 ? "bg-green-50 border-green-100 text-green-700" : 
-                  cashDifference > 0 ? "bg-indigo-50 border-indigo-100 text-indigo-700" : "bg-red-50 border-red-100 text-red-700"
+                  cashDifference > 0 ? "bg-zinc-100 border-zinc-200 text-zinc-800" : "bg-red-50 border-red-100 text-red-700"
                 )}
               >
                 <div className="text-[10px] uppercase tracking-tighter opacity-70 mb-1">Diferença Final</div>
@@ -301,17 +301,17 @@ export function Dashboard() {
         </section>
       )}
 
-      {/* Gestão Pro AI: Auditor & Conselheiro */}
+      {/* Gestão Pro Sh AI: Auditor & Conselheiro */}
       <section className="bg-gradient-to-br from-zinc-900 to-black p-6 md:p-8 rounded-[2rem] text-white shadow-xl relative overflow-hidden border border-zinc-800">
         <div className="absolute top-0 right-0 p-6 opacity-10">
-          <Sparkles size={120} className="text-blue-400" />
+          <Sparkles size={120} className="text-zinc-400" />
         </div>
 
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8 border-b border-zinc-800 pb-6 relative z-10">
           <div className="space-y-1.5">
-            <div className="flex items-center gap-2 text-blue-400 font-black text-xs uppercase tracking-widest">
+            <div className="flex items-center gap-2 text-zinc-400 font-black text-xs uppercase tracking-widest">
               <Sparkles size={16} />
-              Gestão Pro AI
+              Gestão Pro Sh AI
             </div>
             <h3 className="text-2xl font-black italic uppercase tracking-tighter">Auditor & Conselheiro</h3>
             <p className="text-xs text-zinc-400">Contrate uma auditoria imediata baseada no estoque em catálogo e faturamento para aumentar sua receita hoje.</p>
@@ -320,7 +320,7 @@ export function Dashboard() {
           {!aiReport && !isAiLoading && (
             <button
               onClick={handleGenerateReport}
-              className="flex items-center justify-center gap-2.5 bg-blue-600 text-white hover:bg-blue-500 font-extrabold uppercase italic tracking-wider text-xs px-6 py-4 rounded-xl transition duration-300 shadow-lg shadow-blue-900/40 cursor-pointer"
+              className="flex items-center justify-center gap-2.5 bg-zinc-900 text-white hover:bg-zinc-800 font-extrabold uppercase italic tracking-wider text-xs px-6 py-4 rounded-xl transition duration-300 shadow-lg shadow-zinc-900/40 cursor-pointer"
             >
               Iniciar Auditoria com IA
               <ArrowRight size={14} />
@@ -341,8 +341,8 @@ export function Dashboard() {
         {isAiLoading && (
           <div className="py-12 flex flex-col items-center text-center space-y-6 relative z-10">
             <div className="relative">
-              <div className="w-16 h-16 border-4 border-zinc-850 border-t-blue-500 rounded-full animate-spin"></div>
-              <Sparkles className="absolute inset-0 m-auto text-blue-400 animate-pulse" size={20} />
+              <div className="w-16 h-16 border-4 border-zinc-850 border-t-zinc-800 rounded-full animate-spin"></div>
+              <Sparkles className="absolute inset-0 m-auto text-zinc-400 animate-pulse" size={20} />
             </div>
             <div className="space-y-2 max-w-md">
               <p className="text-sm font-black text-zinc-300 uppercase tracking-widest animate-pulse h-6">
@@ -379,7 +379,7 @@ export function Dashboard() {
                 onClick={() => setActiveAiTab('summary')}
                 className={cn(
                   "px-4 py-2.5 rounded-xl font-extrabold text-xs uppercase tracking-wider transition-all cursor-pointer",
-                  activeAiTab === 'summary' ? "bg-blue-600 text-white" : "bg-zinc-950 text-zinc-400 hover:bg-zinc-900"
+                  activeAiTab === 'summary' ? "bg-zinc-900 text-white" : "bg-zinc-950 text-zinc-400 hover:bg-zinc-900"
                 )}
               >
                 Visão Geral & Checklists
@@ -389,7 +389,7 @@ export function Dashboard() {
                 onClick={() => setActiveAiTab('pricing')}
                 className={cn(
                   "px-4 py-2.5 rounded-xl font-extrabold text-xs uppercase tracking-wider transition-all cursor-pointer",
-                  activeAiTab === 'pricing' ? "bg-blue-600 text-white" : "bg-zinc-950 text-zinc-400 hover:bg-zinc-900"
+                  activeAiTab === 'pricing' ? "bg-zinc-900 text-white" : "bg-zinc-950 text-zinc-400 hover:bg-zinc-900"
                 )}
               >
                 Precificação Inteligente
@@ -399,7 +399,7 @@ export function Dashboard() {
                 onClick={() => setActiveAiTab('promotions')}
                 className={cn(
                   "px-4 py-2.5 rounded-xl font-extrabold text-xs uppercase tracking-wider transition-all cursor-pointer",
-                  activeAiTab === 'promotions' ? "bg-blue-600 text-white" : "bg-zinc-950 text-zinc-400 hover:bg-zinc-900"
+                  activeAiTab === 'promotions' ? "bg-zinc-900 text-white" : "bg-zinc-950 text-zinc-400 hover:bg-zinc-900"
                 )}
               >
                 Combos & Promoções
@@ -410,7 +410,7 @@ export function Dashboard() {
             {activeAiTab === 'summary' && (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <div className="lg:col-span-12 space-y-4 bg-zinc-950/80 p-6 rounded-2xl border border-zinc-800/60">
-                  <h4 className="font-extrabold text-sm uppercase tracking-wider text-blue-400 flex items-center gap-1.5 font-sans">
+                  <h4 className="font-extrabold text-sm uppercase tracking-wider text-zinc-400 flex items-center gap-1.5 font-sans">
                     <CheckCircle2 size={16} /> Resumo Executivo do Auditor
                   </h4>
                   <p className="text-sm text-zinc-300 leading-relaxed font-normal">{aiReport.executiveSummary}</p>
@@ -440,7 +440,7 @@ export function Dashboard() {
                     <div className="space-y-2">
                       {aiReport.actionSteps.map((step: string, idx: number) => (
                         <div key={idx} className="bg-zinc-950 p-4 rounded-xl border border-zinc-800/40 flex items-start gap-3 group hover:border-zinc-700 transition">
-                          <input type="checkbox" className="mt-0.5 rounded accent-blue-500 h-4 w-4 bg-zinc-900 border-zinc-750" />
+                          <input type="checkbox" className="mt-0.5 rounded accent-zinc-800 h-4 w-4 bg-zinc-900 border-zinc-750" />
                           <p className="text-xs text-zinc-300 font-semibold leading-relaxed group-hover:text-white transition">{step}</p>
                         </div>
                       ))}
@@ -457,7 +457,7 @@ export function Dashboard() {
               <div className="space-y-6">
                 <div className="bg-zinc-950/80 p-6 rounded-2xl border border-zinc-800/60 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                   <div className="space-y-1">
-                    <h4 className="font-extrabold text-sm uppercase tracking-wider text-blue-400 flex items-center gap-1.5 font-sans">
+                    <h4 className="font-extrabold text-sm uppercase tracking-wider text-zinc-400 flex items-center gap-1.5 font-sans">
                       <PiggyBank size={16} /> Elasticidade & Precificação Dinâmica
                     </h4>
                     <p className="text-xs text-zinc-400 leading-relaxed max-w-2xl font-sans">
@@ -519,7 +519,7 @@ export function Dashboard() {
                 {aiReport.promotionalIdeas?.map((item: any, idx: number) => (
                   <div key={idx} className="bg-zinc-950/85 rounded-2xl p-6 border border-zinc-800 flex flex-col justify-between h-full hover:border-zinc-700 transition duration-350">
                     <div className="space-y-3">
-                      <div className="bg-zinc-900 text-blue-400 p-2.5 rounded-xl w-fit">
+                      <div className="bg-zinc-900 text-zinc-400 p-2.5 rounded-xl w-fit">
                         <Lightbulb size={20} />
                       </div>
                       <h5 className="font-extrabold text-sm text-zinc-100 uppercase tracking-tight">{item.title}</h5>
@@ -545,7 +545,7 @@ export function Dashboard() {
         {/* Payment Methods Chart */}
         <div className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm">
           <h3 className="font-bold text-gray-900 mb-6 flex items-center gap-2">
-            <TrendingUp size={20} className="text-blue-500" />
+            <TrendingUp size={20} className="text-zinc-800" />
             Métodos de Pagamento (%)
           </h3>
           <div className="h-64">
@@ -583,7 +583,7 @@ export function Dashboard() {
         {/* Categories Analysis Chart */}
         <div className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm">
           <h3 className="font-bold text-gray-900 mb-6 flex items-center gap-2">
-            <ShoppingBag size={20} className="text-indigo-500" />
+            <ShoppingBag size={20} className="text-zinc-800" />
             Vendas por Categoria (R$)
           </h3>
           <div className="h-64">
@@ -596,7 +596,7 @@ export function Dashboard() {
                     formatter={(value: number) => formatCurrency(value)}
                     contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
                   />
-                  <Bar dataKey="value" fill="#3b82f6" radius={[0, 10, 10, 0]}>
+                  <Bar dataKey="value" fill="#000000" radius={[0, 10, 10, 0]}>
                     {categoryData.map((entry, index) => (
                       <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                     ))}
@@ -625,7 +625,7 @@ export function Dashboard() {
                 <XAxis dataKey="name" fontSize={10} />
                 <YAxis />
                 <Tooltip contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }} />
-                <Bar dataKey="qty" fill="#10b981" radius={[10, 10, 0, 0]} />
+                <Bar dataKey="qty" fill="#52525b" radius={[10, 10, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -637,19 +637,19 @@ export function Dashboard() {
       {/* Main Stats Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-6">
         <StatCard 
-          icon={<TrendingUp className="text-blue-600" />} 
+          icon={<TrendingUp className="text-zinc-900" />} 
           label="Vendas da Sessão" 
           value={formatCurrency(totalSales)}
           subValue={`${sessionSales.length} pedidos hoje`}
         />
         <StatCard 
-          icon={<ShoppingBag className="text-indigo-600" />} 
+          icon={<ShoppingBag className="text-zinc-900" />} 
           label="Produtos Ativos" 
           value={products.length}
           subValue="Itens no catálogo"
         />
         <StatCard 
-          icon={<CreditCard className="text-purple-600" />} 
+          icon={<CreditCard className="text-zinc-900" />} 
           label="Ticket Médio" 
           value={formatCurrency(sessionSales.length > 0 ? totalSales / sessionSales.length : 0)}
           subValue="Média por venda"

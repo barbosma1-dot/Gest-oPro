@@ -79,7 +79,7 @@ export function Inventory() {
         </div>
         <button 
           onClick={openNew}
-          className="flex items-center justify-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-blue-700 transition shadow-lg shadow-blue-200"
+          className="flex items-center justify-center gap-2 bg-zinc-900 text-white px-6 py-3 rounded-xl font-bold hover:bg-zinc-800 transition shadow-lg shadow-zinc-300"
         >
           <Plus size={20} />
           Novo Produto
@@ -89,7 +89,7 @@ export function Inventory() {
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <StatCard 
-          icon={<Package className="text-blue-600" />} 
+          icon={<Package className="text-zinc-900" />} 
           label="Total de Itens" 
           value={stats.totalItems} 
           subValue="Produtos cadastrados"
@@ -119,7 +119,7 @@ export function Inventory() {
               placeholder="Buscar por nome ou categoria..." 
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+              className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-zinc-800 outline-none"
             />
           </div>
           <div className="flex gap-2">
@@ -162,11 +162,11 @@ export function Inventory() {
                     </div>
                   </td>
                   <td className="px-6 py-4 text-sm font-medium text-gray-500">{product.category}</td>
-                  <td className="px-6 py-4 font-black text-blue-600">{formatCurrency(product.sale_price)}</td>
+                  <td className="px-6 py-4 font-black text-zinc-900">{formatCurrency(product.sale_price)}</td>
                   <td className="px-6 py-4">
                      <div className={cn(
                        "inline-flex items-center px-3 py-1 rounded-lg text-sm font-bold",
-                       product.stock_quantity <= product.min_stock_level ? "bg-amber-50 text-amber-600 border border-amber-100" : "bg-blue-50 text-blue-600 border border-blue-100"
+                       product.stock_quantity <= product.min_stock_level ? "bg-amber-50 text-amber-600 border border-amber-100" : "bg-zinc-100 text-zinc-900 border border-zinc-200"
                      )}>
                        {product.stock_quantity} un
                      </div>
@@ -185,7 +185,7 @@ export function Inventory() {
                     <div className="flex justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                       <button 
                         onClick={() => openEdit(product)} 
-                        className="p-2 hover:bg-blue-50 text-blue-600 rounded-xl transition"
+                        className="p-2 hover:bg-zinc-100 text-zinc-900 rounded-xl transition"
                         title="Editar"
                       >
                         <Edit2 size={16} />
@@ -211,7 +211,7 @@ export function Inventory() {
                     <div className="flex flex-col items-center gap-3 text-gray-300">
                       <Package size={48} className="opacity-20" />
                       <p className="italic font-medium text-lg">Nenhum produto encontrado...</p>
-                      <button onClick={openNew} className="text-blue-600 font-bold hover:underline">Cadastrar o primeiro agora</button>
+                      <button onClick={openNew} className="text-zinc-900 font-bold hover:underline">Cadastrar o primeiro agora</button>
                     </div>
                   </td>
                 </tr>
@@ -265,11 +265,11 @@ export function Inventory() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="col-span-1 md:col-span-2">
                   <label className="block text-sm font-semibold text-gray-700 mb-1">Nome do Produto</label>
-                  <input name="name" defaultValue={editingProduct?.name} required placeholder="Ex: Café Expresso, Livro UX Design" className="w-full px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500" />
+                  <input name="name" defaultValue={editingProduct?.name} required placeholder="Ex: Café Expresso, Livro UX Design" className="w-full px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-zinc-800" />
                 </div>
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-1">Categoria</label>
-                  <input name="category" defaultValue={editingProduct?.category} required placeholder="Ex: Bebidas, Literatura" className="w-full px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500" />
+                  <input name="category" defaultValue={editingProduct?.category} required placeholder="Ex: Bebidas, Literatura" className="w-full px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-zinc-800" />
                 </div>
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-1">Ou cole uma URL da Imagem</label>
@@ -278,29 +278,29 @@ export function Inventory() {
                     defaultValue={editingProduct?.image_url} 
                     onChange={(e) => setPreviewImage(e.target.value)}
                     placeholder="https://..." 
-                    className="w-full px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500" 
+                    className="w-full px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-zinc-800" 
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-1 text-red-600">Preço de Custo (R$)</label>
-                  <input name="cost_price" type="number" step="0.01" defaultValue={editingProduct?.cost_price} required className="w-full px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500" />
+                  <input name="cost_price" type="number" step="0.01" defaultValue={editingProduct?.cost_price} required className="w-full px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-zinc-800" />
                 </div>
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-1 text-green-600">Preço de Venda (R$)</label>
-                  <input name="sale_price" type="number" step="0.01" defaultValue={editingProduct?.sale_price} required className="w-full px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500" />
+                  <input name="sale_price" type="number" step="0.01" defaultValue={editingProduct?.sale_price} required className="w-full px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-zinc-800" />
                 </div>
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-1">Qtd em Estoque</label>
-                  <input name="stock_quantity" type="number" defaultValue={editingProduct?.stock_quantity} required className="w-full px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500" />
+                  <input name="stock_quantity" type="number" defaultValue={editingProduct?.stock_quantity} required className="w-full px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-zinc-800" />
                 </div>
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-1">Estoque de Segurança</label>
-                  <input name="min_stock_level" type="number" defaultValue={editingProduct?.min_stock_level} required className="w-full px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500" />
+                  <input name="min_stock_level" type="number" defaultValue={editingProduct?.min_stock_level} required className="w-full px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-zinc-800" />
                 </div>
               </div>
               <div className="flex gap-4 pt-4">
                 <button type="button" onClick={() => setIsModalOpen(false)} className="flex-1 py-3 px-4 border rounded-xl font-bold hover:bg-gray-50">Cancelar</button>
-                <button type="submit" className="flex-1 py-3 px-4 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 shadow-lg shadow-blue-100">Salvar Produto</button>
+                <button type="submit" className="flex-1 py-3 px-4 bg-zinc-900 text-white rounded-xl font-bold hover:bg-zinc-800 shadow-lg shadow-zinc-200">Salvar Produto</button>
               </div>
             </form>
           </motion.div>

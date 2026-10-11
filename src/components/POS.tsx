@@ -102,7 +102,7 @@ export function POS() {
             <h2 className="text-2xl md:text-3xl font-bold tracking-tight">Vendas</h2>
             <button 
               onClick={() => setIsCartVisible(true)}
-              className="md:hidden flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-bold"
+              className="md:hidden flex items-center gap-2 bg-zinc-900 text-white px-4 py-2 rounded-xl text-sm font-bold"
             >
               <ShoppingCart size={18} />
               Carrinho ({totalItemsCount})
@@ -115,7 +115,7 @@ export function POS() {
               placeholder="Pesquisar produtos..." 
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-11 pr-4 py-2 md:py-3 bg-white border border-gray-200 rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none shadow-sm"
+              className="w-full pl-11 pr-4 py-2 md:py-3 bg-white border border-gray-200 rounded-2xl focus:ring-2 focus:ring-zinc-800 outline-none shadow-sm"
             />
           </div>
         </div>
@@ -139,7 +139,7 @@ export function POS() {
                 <div className="text-[10px] text-gray-500 uppercase tracking-wider mb-1 md:mb-2">{product.category}</div>
               </div>
               <div className="flex items-center justify-between mt-auto pt-1 md:pt-2">
-                <div className="text-base md:text-lg font-black text-blue-600">{formatCurrency(product.sale_price)}</div>
+                <div className="text-base md:text-lg font-black text-zinc-900">{formatCurrency(product.sale_price)}</div>
               </div>
             </motion.button>
           ))}
@@ -159,9 +159,9 @@ export function POS() {
       )}>
         <div className="p-6 border-b border-gray-50 flex items-center justify-between bg-white sticky top-0">
           <div className="flex items-center gap-2">
-            <ShoppingCart size={20} className="text-blue-600" />
+            <ShoppingCart size={20} className="text-zinc-900" />
             <h3 className="font-bold text-lg">Carrinho</h3>
-            <span className="text-xs font-bold bg-blue-50 text-blue-600 px-3 py-1 rounded-full">{totalItemsCount}</span>
+            <span className="text-xs font-bold bg-zinc-100 text-zinc-900 px-3 py-1 rounded-full">{totalItemsCount}</span>
           </div>
           <button onClick={() => setIsCartVisible(false)} className="md:hidden p-2 hover:bg-gray-100 rounded-full">
             <X size={20} />
@@ -185,7 +185,7 @@ export function POS() {
                 />
                 <div className="flex-1">
                   <div className="font-bold text-sm text-gray-900 truncate w-32">{item.product.name}</div>
-                  <div className="text-xs text-blue-600 font-bold">{formatCurrency(item.product.sale_price)}</div>
+                  <div className="text-xs text-zinc-900 font-bold">{formatCurrency(item.product.sale_price)}</div>
                 </div>
                 <div className="flex items-center bg-gray-100 rounded-lg p-1">
                   <button onClick={() => updateQuantity(item.product.id, -1)} className="p-1 hover:bg-white rounded transition"><Minus size={12} /></button>
@@ -208,12 +208,12 @@ export function POS() {
         <div className="p-6 bg-gray-50 border-t border-gray-100 space-y-4">
           <div className="flex items-center justify-between font-bold">
             <span className="text-gray-500 uppercase text-xs tracking-widest">Total</span>
-            <span className="text-2xl text-blue-600 tracking-tighter">{formatCurrency(cartTotal)}</span>
+            <span className="text-2xl text-zinc-900 tracking-tighter">{formatCurrency(cartTotal)}</span>
           </div>
           <button 
             disabled={cart.length === 0}
             onClick={() => setPaymentModal(true)}
-            className="w-full py-4 bg-blue-600 text-white rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-blue-700 transition shadow-lg shadow-blue-100 disabled:opacity-50 disabled:shadow-none"
+            className="w-full py-4 bg-zinc-900 text-white rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-zinc-800 transition shadow-lg shadow-zinc-200 disabled:opacity-50 disabled:shadow-none"
           >
             Pagar Agora
             <ArrowRight size={20} />
@@ -232,7 +232,7 @@ export function POS() {
             <div className="text-center mb-8">
               <h3 className="text-2xl font-black mb-2">Finalizar Venda</h3>
               <p className="text-gray-500">Escolha a forma de pagamento preferida pelo cliente.</p>
-              <div className="text-4xl font-black text-blue-600 mt-6 tracking-tighter">{formatCurrency(cartTotal)}</div>
+              <div className="text-4xl font-black text-zinc-900 mt-6 tracking-tighter">{formatCurrency(cartTotal)}</div>
             </div>
 
             <div className="grid grid-cols-1 gap-4">
@@ -244,15 +244,15 @@ export function POS() {
               />
               <PaymentButton 
                 onClick={() => finalizeSale('cartao')}
-                icon={<CreditCard className="text-blue-500" />}
+                icon={<CreditCard className="text-zinc-800" />}
                 label="Cartão (Crédito/Débito)"
-                color="border-blue-100 hover:bg-blue-50"
+                color="border-zinc-200 hover:bg-zinc-100"
               />
               <PaymentButton 
                 onClick={() => finalizeSale('pix')}
-                icon={<QrCode className="text-purple-500" />}
+                icon={<QrCode className="text-zinc-800" />}
                 label="Pix Estratégico"
-                color="border-purple-100 hover:bg-purple-50"
+                color="border-zinc-200 hover:bg-zinc-100"
               />
             </div>
 
