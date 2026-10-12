@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { Product, Sale, CashSession, PaymentMethod, Profile } from './types';
 import { supabase } from './lib/supabase';
+import { getGoogleData, isPlaceholderName } from './googleProfile';
 
 interface AppState {
   profile: Profile | null;
@@ -200,6 +201,17 @@ export const useAppStore = create<AppState>((set, get) => ({
       } catch (e) {
         console.error('Exceção na auto-promoção:', e);
       }
+    }
+
+    // Preenche o nome com o do Google somente se estiver vazio/genérico (nunca sobrescreve)
+    try {
+      const g = getGoogleData(user);
+      if (g.hasGoogle && g.name && isPlaceholderName(currentProfile.full_name, user.email)) {
+        const { error: gErr } = await supabase.from('profiles').update({ full_name: g.name }).eq('id', user.id);
+        if (!gErr) currentProfile.full_name = g.name;
+      }
+    } catch (e) {
+      console.error('Não foi possível preencher o nome do Google:', e);
     }
 
     set({ profile: currentProfile });
