@@ -4,7 +4,7 @@ import { useAppStore } from '../store';
 import { supabase } from '../lib/supabase';
 import { cn } from '../lib/utils';
 import { motion } from 'motion/react';
-import { ThemeToggle } from '../kit';
+import { ThemeToggle, Modal, ModalActions } from '../kit';
 import { getGoogleData } from '../googleProfile';
 
 interface SettingsProps {
@@ -413,48 +413,35 @@ UPDATE profiles SET role = 'admin' WHERE id IN (
           )}
 
           {/* Create Branch Modal (Moved to root level of tabs container) */}
-          {showCreateModal && (
-            <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-              <motion.div 
-                initial={{ scale: 0.9, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                className="bg-white w-full max-w-md rounded-[2.5rem] shadow-2xl overflow-hidden"
-              >
-                <div className="p-8 bg-zinc-900 text-white flex justify-between items-center">
-                  <div>
-                    <h2 className="text-2xl font-black uppercase italic tracking-tighter">Nova Filial</h2>
-                    <p className="text-zinc-500 text-sm font-bold">Crie uma nova unidade de negócio</p>
-                  </div>
-                  <button onClick={() => setShowCreateModal(false)} className="p-2 hover:bg-zinc-800 rounded-xl">
-                    <X size={24} />
-                  </button>
-                </div>
-                
-                <form onSubmit={handleCreateBranch} className="p-8 space-y-6">
-                  <div className="space-y-2">
-                    <label className="text-[10px] font-black uppercase text-zinc-400 tracking-widest px-1">Nome da Unidade</label>
-                    <input
-                      autoFocus
-                      type="text"
-                      required
-                      value={newBranchData.name}
-                      onChange={(e) => setNewBranchData({ ...newBranchData, name: e.target.value })}
-                      placeholder="Ex: Filial Sul, Unidade Centro..."
-                      className="w-full p-4 bg-gray-50 border border-gray-100 rounded-2xl font-bold focus:ring-2 focus:ring-black outline-none"
-                    />
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    className="w-full py-4 bg-black text-white rounded-2xl font-black uppercase italic tracking-widest hover:scale-105 active:scale-95 transition-all shadow-xl disabled:opacity-50"
-                  >
-                    {loading ? 'CRIANDO...' : 'CONFIRMAR CRIAção'}
-                  </button>
-                </form>
-              </motion.div>
-            </div>
-          )}
+          <Modal
+            open={showCreateModal}
+            onClose={() => setShowCreateModal(false)}
+            title="Nova Filial"
+            footer={
+              <ModalActions
+                onCancel={() => setShowCreateModal(false)}
+                confirmLabel="Criar Filial"
+                loading={loading}
+                formId="branch-form"
+              />
+            }
+          >
+            <form id="branch-form" onSubmit={handleCreateBranch} className="space-y-6">
+              <p className="text-zinc-500 text-sm font-bold">Crie uma nova unidade de negócio</p>
+              <div className="space-y-2">
+                <label className="text-[10px] font-black uppercase text-zinc-400 tracking-widest px-1">Nome da Unidade</label>
+                <input
+                  autoFocus
+                  type="text"
+                  required
+                  value={newBranchData.name}
+                  onChange={(e) => setNewBranchData({ ...newBranchData, name: e.target.value })}
+                  placeholder="Ex: Filial Sul, Unidade Centro..."
+                  className="w-full p-4 bg-gray-50 border border-gray-100 rounded-2xl font-bold focus:ring-2 focus:ring-black outline-none"
+                />
+              </div>
+            </form>
+          </Modal>
 
           {/* Branches List Section */}
           {activeSettingsTab === 'branches' && isAdmin && (

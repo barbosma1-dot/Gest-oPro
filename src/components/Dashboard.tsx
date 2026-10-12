@@ -1,4 +1,5 @@
 import React from 'react';
+import { Modal, ModalActions } from '../kit';
 import { TrendingUp, Banknote, CreditCard, QrCode, AlertCircle, ShoppingBag, Plus, Lock, Sparkles, Lightbulb, CheckCircle2, PiggyBank, ArrowRight, LineChart, Loader2 } from 'lucide-react';
 import { useAppStore } from '../store';
 import { formatCurrency, cn } from '../lib/utils';
@@ -149,94 +150,70 @@ export function Dashboard() {
       </header>
 
       {/* Confirmation Modal */}
-      {isCloseModalOpen && (
-        <div className="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-[100] animate-in fade-in">
-          <motion.div 
-            initial={{ scale: 0.9, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            className="bg-white rounded-3xl p-8 max-w-sm w-full shadow-2xl text-center"
-          >
-            <div className="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto mb-6">
-              <Lock size={32} />
-            </div>
-            <h3 className="text-2xl font-black mb-2">Fechar Caixa?</h3>
-            <p className="text-gray-500 text-sm mb-6 leading-relaxed">
-              Você está prestes a encerrar as atividades de hoje. O saldo final em dinheiro será registrado como:
-              <br />
-              <strong className="text-gray-900 text-lg">{formatCurrency(actualCash ? parseFloat(actualCash) : expectedCashOnHand)}</strong>
-            </p>
+      <Modal
+        open={isCloseModalOpen}
+        onClose={() => setIsCloseModalOpen(false)}
+        title="Fechar Caixa?"
+        footer={
+          <ModalActions
+            onCancel={() => setIsCloseModalOpen(false)}
+            onConfirm={handleConfirmClose}
+            confirmLabel="Sim, Fechar Agora"
+            danger
+          />
+        }
+      >
+        <div className="text-center">
+          <div className="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto mb-6">
+            <Lock size={32} />
+          </div>
+          <p className="text-gray-500 text-sm mb-6 leading-relaxed">
+            Você está prestes a encerrar as atividades de hoje. O saldo final em dinheiro será registrado como:
+            <br />
+            <strong className="text-gray-900 text-lg">{formatCurrency(actualCash ? parseFloat(actualCash) : expectedCashOnHand)}</strong>
+          </p>
 
-            {cashDifference !== 0 && actualCash && (
-              <div className={cn(
-                "p-3 rounded-xl mb-6 text-xs font-bold",
-                cashDifference > 0 ? "bg-zinc-100 text-zinc-800" : "bg-red-50 text-red-700"
-              )}>
-                Atenção: Existe uma {cashDifference > 0 ? 'sobra' : 'quebra'} de {formatCurrency(Math.abs(cashDifference))}
-              </div>
-            )}
-
-            <div className="flex flex-col gap-3">
-              <button 
-                onClick={handleConfirmClose}
-                className="w-full py-4 bg-red-600 text-white rounded-2xl font-black hover:bg-red-700 transition shadow-lg shadow-red-100"
-              >
-                Sim, Fechar Agora
-              </button>
-              <button 
-                onClick={() => setIsCloseModalOpen(false)}
-                className="w-full py-3 text-gray-400 font-bold hover:bg-gray-50 rounded-xl transition"
-              >
-                Cancelar
-              </button>
+          {cashDifference !== 0 && actualCash && (
+            <div className={cn(
+              "p-3 rounded-xl text-xs font-bold",
+              cashDifference > 0 ? "bg-zinc-100 text-zinc-800" : "bg-red-50 text-red-700"
+            )}>
+              Atenção: Existe uma {cashDifference > 0 ? 'sobra' : 'quebra'} de {formatCurrency(Math.abs(cashDifference))}
             </div>
-          </motion.div>
+          )}
         </div>
-      )}
+      </Modal>
 
       {/* Reopen Session Modal */}
-      {!currentSession && isOpenModalOpen && (
-        <div className="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-[100] animate-in fade-in">
-          <motion.div 
-            initial={{ scale: 0.9, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            className="bg-white rounded-3xl p-8 max-w-sm w-full shadow-2xl"
-          >
-            <h3 className="text-2xl font-black mb-6 text-center">Abrir Caixa</h3>
-            <div className="space-y-4">
-              <div>
-                <label className="block text-xs font-black uppercase text-gray-400 mb-2 tracking-widest text-center">Valor Inicial em Dinheiro</label>
-                <div className="relative">
-                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 font-bold">R$</span>
-                  <input 
-                    type="number" 
-                    autoFocus
-                    placeholder="0,00"
-                    value={initialBalance}
-                    onChange={(e) => setInitialBalance(e.target.value)}
-                    className="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-200 rounded-2xl focus:ring-2 focus:ring-green-600 outline-none font-bold text-xl text-center"
-                  />
-                </div>
-              </div>
-              <button 
-                onClick={() => {
-                  const balance = initialBalance ? parseFloat(initialBalance) : 0;
-                  useAppStore.getState().openSession(balance);
-                  setIsOpenModalOpen(false);
-                }}
-                className="w-full py-4 bg-green-600 text-white rounded-2xl font-black hover:bg-green-700 transition shadow-lg shadow-green-100"
-              >
-                Iniciar Sessão
-              </button>
-              <button 
-                onClick={() => setIsOpenModalOpen(false)}
-                className="w-full py-3 text-gray-400 font-bold hover:bg-gray-50 rounded-xl transition"
-              >
-                Cancelar
-              </button>
-            </div>
-          </motion.div>
+      <Modal
+        open={!currentSession && isOpenModalOpen}
+        onClose={() => setIsOpenModalOpen(false)}
+        title="Abrir Caixa"
+        footer={
+          <ModalActions
+            onCancel={() => setIsOpenModalOpen(false)}
+            onConfirm={() => {
+              const balance = initialBalance ? parseFloat(initialBalance) : 0;
+              useAppStore.getState().openSession(balance);
+              setIsOpenModalOpen(false);
+            }}
+            confirmLabel="Iniciar Sessão"
+          />
+        }
+      >
+        <label className="block text-xs font-black uppercase text-gray-400 mb-2 tracking-widest text-center">Valor Inicial em Dinheiro</label>
+        <div className="relative">
+          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 font-bold">R$</span>
+          <input
+            type="number"
+            autoFocus
+            placeholder="0,00"
+            value={initialBalance}
+            onChange={(e) => setInitialBalance(e.target.value)}
+            className="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-200 rounded-2xl focus:ring-2 focus:ring-green-600 outline-none font-bold text-xl text-center"
+          />
         </div>
-      )}
+      </Modal>
 
       {/* Cash In Hand Tallying */}
       {currentSession && (

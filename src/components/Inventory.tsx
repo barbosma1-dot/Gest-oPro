@@ -4,6 +4,7 @@ import { useAppStore } from '../store';
 import { Product } from '../types';
 import { formatCurrency, cn } from '../lib/utils';
 import { motion } from 'motion/react';
+import { Modal, ModalActions } from '../kit';
 
 export function Inventory() {
   const { products, addProduct, updateProduct, deleteProduct } = useAppStore();
@@ -222,18 +223,20 @@ export function Inventory() {
       </div>
 
       {/* Product Modal */}
-      {isModalOpen && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 animate-in fade-in">
-          <motion.div 
-            initial={{ scale: 0.95, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            className="bg-white rounded-2xl shadow-xl w-full max-w-2xl overflow-hidden"
-          >
-            <div className="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50">
-              <h3 className="text-xl font-bold">{editingProduct ? 'Editar Produto' : 'Novo Produto'}</h3>
-              <button onClick={() => setIsModalOpen(false)}><X size={24} className="text-gray-400" /></button>
-            </div>
-            <form onSubmit={handleSave} className="p-8 space-y-6 max-h-[80vh] overflow-y-auto">
+      <Modal
+        open={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        title={editingProduct ? 'Editar Produto' : 'Novo Produto'}
+        size="lg"
+        footer={
+          <ModalActions
+            onCancel={() => setIsModalOpen(false)}
+            confirmLabel="Salvar Produto"
+            formId="product-form"
+          />
+        }
+      >
+        <form id="product-form" onSubmit={handleSave} className="space-y-6">
               {/* Imagem do Produto */}
               <div className="flex flex-col items-center justify-center border-2 border-dashed border-gray-200 rounded-2xl p-6 bg-gray-50 hover:bg-gray-100 transition relative group">
                 {previewImage ? (
@@ -298,14 +301,8 @@ export function Inventory() {
                   <input name="min_stock_level" type="number" defaultValue={editingProduct?.min_stock_level} required className="w-full px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-zinc-800" />
                 </div>
               </div>
-              <div className="flex gap-4 pt-4">
-                <button type="button" onClick={() => setIsModalOpen(false)} className="flex-1 py-3 px-4 border rounded-xl font-bold hover:bg-gray-50">Cancelar</button>
-                <button type="submit" className="flex-1 py-3 px-4 bg-zinc-900 text-white rounded-xl font-bold hover:bg-zinc-800 shadow-lg shadow-zinc-200">Salvar Produto</button>
-              </div>
-            </form>
-          </motion.div>
-        </div>
-      )}
+        </form>
+      </Modal>
     </div>
   );
 }

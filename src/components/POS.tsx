@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { Modal } from '../kit';
 import { Search, ShoppingCart, Trash2, CreditCard, Banknote, QrCode, ArrowRight, User, Package, Minus, Plus, X } from 'lucide-react';
 import { useAppStore } from '../store';
 import { Product, PaymentMethod } from '../types';
@@ -222,49 +223,42 @@ export function POS() {
       </div>
 
       {/* Payment Modal */}
-      {paymentModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 animate-in fade-in">
-          <motion.div 
-            initial={{ y: 50, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            className="bg-white rounded-3xl shadow-2xl w-full max-w-lg p-8"
-          >
-            <div className="text-center mb-8">
-              <h3 className="text-2xl font-black mb-2">Finalizar Venda</h3>
-              <p className="text-gray-500">Escolha a forma de pagamento preferida pelo cliente.</p>
-              <div className="text-4xl font-black text-zinc-900 mt-6 tracking-tighter">{formatCurrency(cartTotal)}</div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4">
-              <PaymentButton 
-                onClick={() => finalizeSale('dinheiro')}
-                icon={<Banknote className="text-emerald-500" />}
-                label="Dinheiro em Espécie"
-                color="border-emerald-100 hover:bg-emerald-50"
-              />
-              <PaymentButton 
-                onClick={() => finalizeSale('cartao')}
-                icon={<CreditCard className="text-zinc-800" />}
-                label="Cartão (Crédito/Débito)"
-                color="border-zinc-200 hover:bg-zinc-100"
-              />
-              <PaymentButton 
-                onClick={() => finalizeSale('pix')}
-                icon={<QrCode className="text-zinc-800" />}
-                label="Pix Estratégico"
-                color="border-zinc-200 hover:bg-zinc-100"
-              />
-            </div>
-
-            <button 
-              onClick={() => setPaymentModal(false)}
-              className="w-full mt-8 py-3 text-gray-500 font-bold hover:bg-gray-50 rounded-xl transition"
-            >
-              Cancelar
-            </button>
-          </motion.div>
+      <Modal
+        open={paymentModal}
+        onClose={() => setPaymentModal(false)}
+        title="Finalizar Venda"
+        footer={
+          <button type="button" className="sh-btn sh-btn-secondary" onClick={() => setPaymentModal(false)}>
+            Cancelar
+          </button>
+        }
+      >
+        <div className="text-center mb-8">
+          <p className="text-gray-500">Escolha a forma de pagamento preferida pelo cliente.</p>
+          <div className="text-4xl font-black text-zinc-900 mt-6 tracking-tighter">{formatCurrency(cartTotal)}</div>
         </div>
-      )}
+
+        <div className="grid grid-cols-1 gap-4">
+          <PaymentButton
+            onClick={() => finalizeSale('dinheiro')}
+            icon={<Banknote className="text-emerald-500" />}
+            label="Dinheiro em Espécie"
+            color="border-emerald-100 hover:bg-emerald-50"
+          />
+          <PaymentButton
+            onClick={() => finalizeSale('cartao')}
+            icon={<CreditCard className="text-zinc-800" />}
+            label="Cartão (Crédito/Débito)"
+            color="border-zinc-200 hover:bg-zinc-100"
+          />
+          <PaymentButton
+            onClick={() => finalizeSale('pix')}
+            icon={<QrCode className="text-zinc-800" />}
+            label="Pix Estratégico"
+            color="border-zinc-200 hover:bg-zinc-100"
+          />
+        </div>
+      </Modal>
     </div>
   );
 }
