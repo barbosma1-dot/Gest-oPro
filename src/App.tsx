@@ -10,6 +10,7 @@ import { useAppStore } from './store';
 import { motion, AnimatePresence } from 'motion/react';
 import { supabase } from './lib/supabase';
 import { Auth } from './Auth';
+import { Modal, ModalActions, ThemeToggle } from './kit';
 
 type Tab = 'dashboard' | 'pos' | 'inventory' | 'history' | 'settings' | 'team' | 'branch';
 
@@ -133,7 +134,7 @@ export default function App() {
 
   if (loading) {
     return (
-      <div className="h-screen w-full flex items-center justify-center bg-black">
+      <div className="h-screen w-full flex items-center justify-center" style={{ backgroundColor: '#000' }}>
         <div className="flex flex-col items-center gap-4">
           <div className="w-12 h-12 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
           <img src="/logo-white.png" alt="Gestão Pro Sh" className="w-32 h-auto" />
@@ -211,9 +212,12 @@ export default function App() {
       )}>
         <div className="hidden md:flex p-6 items-center justify-between">
           {isSidebarOpen ? (
-            <h1 className="bg-black rounded-2xl p-3"><img src="/logo-white.png" alt="Gestão Pro Sh" className="h-16 w-auto" /></h1>
+            <h1 className="rounded-2xl p-3" style={{ backgroundColor: '#000' }}><img src="/logo-white.png" alt="Gestão Pro Sh" className="h-16 w-auto" /></h1>
           ) : (
-            <img src="/mark-black.png" alt="Gestão Pro Sh" className="w-8 h-8" />
+            <>
+              <img src="/mark-black.png" alt="Gestão Pro Sh" className="w-8 h-8 sh-show-light" />
+              <img src="/mark-white.png" alt="Gestão Pro Sh" className="w-8 h-8 sh-show-dark" />
+            </>
           )}
           <button onClick={() => setIsSidebarOpen(!isSidebarOpen)} className="p-2 hover:bg-gray-100 rounded-lg">
             {isSidebarOpen ? <X size={20} /> : <Menu size={20} />}
@@ -286,6 +290,8 @@ export default function App() {
             </div>
           )}
 
+          {isSidebarOpen && <ThemeToggle compact />}
+
           {currentSession ? (
             <div className={cn("flex items-center text-sm text-green-600 font-bold px-3 py-2 bg-green-50 rounded-xl", !isSidebarOpen && "justify-center")}>
               <Unlock size={16} className={isSidebarOpen ? "mr-2" : ""} />
@@ -337,42 +343,27 @@ export default function App() {
       </main>
 
       {/* Modal Abertura de Caixa */}
-      {showOpenModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 animate-in fade-in">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md p-8">
-            <h2 className="text-2xl font-bold mb-6">Abertura de Caixa</h2>
-            <form onSubmit={handleOpenSession}>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Valor Inicial (Fundo de Caixa)</label>
-              <div className="relative mb-6">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">R$</span>
-                <input
-                  type="number"
-                  step="0.01"
-                  value={initialBalance}
-                  onChange={(e) => setInitialBalance(e.target.value)}
-                  className="w-full pl-12 pr-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-zinc-800 focus:border-transparent outline-none"
-                  autoFocus
-                />
-              </div>
-              <div className="flex gap-4">
-                <button 
-                  type="button" 
-                  onClick={() => setShowOpenModal(false)}
-                  className="flex-1 py-3 px-4 border border-gray-200 rounded-xl font-semibold hover:bg-gray-50 transition-colors"
-                >
-                  Cancelar
-                </button>
-                <button 
-                  type="submit"
-                  className="flex-1 py-3 px-4 bg-black text-white rounded-xl font-semibold hover:bg-zinc-800 transition-colors shadow-lg shadow-zinc-300"
-                >
-                  Abrir Agora
-                </button>
-              </div>
-            </form>
+      <Modal
+        open={showOpenModal}
+        onClose={() => setShowOpenModal(false)}
+        title="Abertura de Caixa"
+        footer={<ModalActions formId="form-abrir-caixa" onCancel={() => setShowOpenModal(false)} confirmLabel="Abrir agora" />}
+      >
+        <form id="form-abrir-caixa" onSubmit={handleOpenSession}>
+          <label className="block text-sm font-medium text-gray-700 mb-2">Valor inicial (fundo de caixa)</label>
+          <div className="relative">
+            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">R$</span>
+            <input
+              type="number"
+              step="0.01"
+              value={initialBalance}
+              onChange={(e) => setInitialBalance(e.target.value)}
+              className="w-full pl-12 pr-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-zinc-800 focus:border-transparent outline-none"
+              autoFocus
+            />
           </div>
-        </div>
-      )}
+        </form>
+      </Modal>
     </div>
   );
 }

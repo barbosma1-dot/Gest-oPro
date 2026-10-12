@@ -1,5 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 @import "tailwindcss";
+@import "./kit/shalom-kit.css";
 
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
@@ -16,3 +17,8 @@
   @apply bg-white/80 backdrop-blur-md border border-white/20;
 }
 
+
+/* Identidade do app: botão principal preto no claro, claro no escuro */
+:root { --sh-primary: #000000; --sh-on-primary: #ffffff; }
+:root[data-theme="dark"] { --sh-primary: #f4f4f5; --sh-on-primary: #09090b; }
+:root[data-theme="dark"] .glass { background-color: color-mix(in srgb, var(--sh-surface) 80%, transparent); border-color: var(--sh-border); }

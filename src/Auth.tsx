@@ -3,6 +3,7 @@ import { supabase } from './lib/supabase';
 import { LogIn, UserPlus, Building2, Store, Mail, Lock, User, ArrowRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { cn } from './lib/utils';
+import { GoogleLogin } from './kit';
 
 export function Auth() {
   const [isLogin, setIsLogin] = useState(true);
@@ -101,7 +102,8 @@ export function Auth() {
           className="w-full max-w-md"
         >
           <div className="mb-8 md:hidden text-center">
-             <img src="/logo-black.png" alt="Gestão Pro Sh" className="mx-auto w-40 h-auto" />
+             <img src="/logo-black.png" alt="Gestão Pro Sh" className="mx-auto w-40 h-auto sh-show-light" />
+             <img src="/logo-white.png" alt="Gestão Pro Sh" className="mx-auto w-40 h-auto sh-show-dark" />
           </div>
 
           <h2 className="text-3xl font-black text-black mb-2">
@@ -224,6 +226,18 @@ export function Auth() {
               )}
             </button>
           </form>
+
+          {authMode === 'login' && (
+            <div className="mt-6 space-y-3">
+              <div className="flex items-center gap-3 text-[10px] font-black uppercase tracking-widest text-gray-400">
+                <span className="h-px flex-1 bg-gray-200" />
+                ou
+                <span className="h-px flex-1 bg-gray-200" />
+              </div>
+              <GoogleLogin supabase={supabase!} onError={setError} />
+              <p className="text-center text-xs text-gray-500">Use o mesmo e-mail do seu cadastro.</p>
+            </div>
+          )}
         </motion.div>
       </div>
     </div>
