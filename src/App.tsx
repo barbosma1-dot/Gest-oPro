@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { LayoutDashboard, ShoppingCart, Package, History, Settings, Menu, X, Plus, LogOut, Lock, Unlock, Building, Users, AlertTriangle, Copy } from 'lucide-react';
+import { LayoutDashboard, ShoppingCart, Package, History, Settings, Plus, LogOut, Lock, Unlock, Building, Users, AlertTriangle, Copy } from 'lucide-react';
 import { cn } from './lib/utils';
 import { Dashboard } from './components/Dashboard';
 import { POS } from './components/POS';
@@ -10,7 +10,8 @@ import { useAppStore } from './store';
 import { motion, AnimatePresence } from 'motion/react';
 import { supabase } from './lib/supabase';
 import { Auth } from './Auth';
-import { Modal, ModalActions, ThemeToggle } from './kit';
+import { Modal, ModalActions, ThemeToggle, LogoMenuButton } from './kit';
+import { GESTAO_LOGO_ROUND } from './brand';
 
 type Tab = 'dashboard' | 'pos' | 'inventory' | 'history' | 'settings' | 'team' | 'branch';
 
@@ -210,18 +211,17 @@ export default function App() {
         "fixed bottom-0 left-0 right-0 md:relative md:bottom-auto",
         isSidebarOpen ? "md:w-64" : "md:w-20"
       )}>
-        <div className="hidden md:flex p-6 items-center justify-between">
-          {isSidebarOpen ? (
-            <h1 className="rounded-2xl p-3" style={{ backgroundColor: '#000' }}><img src="/logo-white.png" alt="Gestão Pro Sh" className="h-16 w-auto" /></h1>
-          ) : (
-            <>
-              <img src="/mark-black.png" alt="Gestão Pro Sh" className="w-8 h-8 sh-show-light" />
-              <img src="/mark-white.png" alt="Gestão Pro Sh" className="w-8 h-8 sh-show-dark" />
-            </>
+        <div className={cn("hidden md:flex p-6 items-center gap-3", isSidebarOpen ? "justify-start" : "justify-center")}>
+          <LogoMenuButton
+            src={GESTAO_LOGO_ROUND}
+            alt="Gestão Pro Sh"
+            onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+            label={isSidebarOpen ? 'Recolher menu' : 'Expandir menu'}
+            expanded={isSidebarOpen}
+          />
+          {isSidebarOpen && (
+            <span className="text-sm font-black uppercase tracking-widest" style={{ color: 'var(--sh-text, inherit)' }}>Gestão Pro</span>
           )}
-          <button onClick={() => setIsSidebarOpen(!isSidebarOpen)} className="p-2 hover:bg-gray-100 rounded-lg">
-            {isSidebarOpen ? <X size={20} /> : <Menu size={20} />}
-          </button>
         </div>
 
         <nav className="flex flex-1 md:flex-col justify-around md:justify-start px-2 md:px-3 py-2 md:space-y-1 overflow-x-auto md:overflow-x-visible">

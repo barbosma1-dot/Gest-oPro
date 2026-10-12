@@ -22,3 +22,10 @@
 :root { --sh-primary: #000000; --sh-on-primary: #ffffff; }
 :root[data-theme="dark"] { --sh-primary: #f4f4f5; --sh-on-primary: #09090b; }
 :root[data-theme="dark"] .glass { background-color: color-mix(in srgb, var(--sh-surface) 80%, transparent); border-color: var(--sh-border); }
+
+/* Gestão Pro: classes com transparência que o modo escuro do kit não reescreve */
+:root[data-theme="dark"] [class~="bg-gray-50/50"] { background-color: var(--sh-bg-2); }
+:root[data-theme="dark"] [class~="hover:bg-gray-50/50"]:hover { background-color: var(--sh-surface-2); }
+:root[data-theme="dark"] [class~="bg-zinc-100/50"] { background-color: var(--sh-surface-2); }
+:root[data-theme="dark"] [class~="bg-white/50"] { background-color: color-mix(in srgb, var(--sh-surface) 60%, transparent); }
+:root[data-theme="dark"] [class~="bg-amber-50/30"] { background-color: color-mix(in srgb, #d97706 10%, var(--sh-surface)); }
