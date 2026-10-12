@@ -4,6 +4,7 @@ import { useAppStore } from '../store';
 import { supabase } from '../lib/supabase';
 import { cn } from '../lib/utils';
 import { motion } from 'motion/react';
+import { ThemeToggle } from '../kit';
 
 interface SettingsProps {
   initialTab?: 'profile' | 'branch' | 'team' | 'branches';
@@ -300,6 +301,14 @@ UPDATE profiles SET role = 'admin' WHERE id IN (
                   <h3 className="text-xl font-black text-gray-900">{profile?.full_name}</h3>
                   <p className="text-xs text-gray-500 uppercase font-black tracking-widest">{profile?.role}</p>
                 </div>
+              </div>
+
+              <div className="pt-6 border-t border-gray-50 space-y-3">
+                <div className="space-y-1">
+                  <h4 className="font-black text-[10px] uppercase tracking-widest text-gray-400">Aparência</h4>
+                  <p className="text-xs text-gray-500">Noturno liga o modo escuro sozinho das 18h às 6h.</p>
+                </div>
+                <ThemeToggle />
               </div>
 
               <form onSubmit={handleUpdatePassword} className="pt-6 border-t border-gray-50 space-y-4">
