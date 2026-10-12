@@ -1,5 +1,5 @@
 // Service Worker básico para permitir instalação PWA
-// v2-google
+// v3-logo-menu
 self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
