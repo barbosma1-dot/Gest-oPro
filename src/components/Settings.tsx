@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase';
 import { cn } from '../lib/utils';
 import { motion } from 'motion/react';
 import { ThemeToggle } from '../kit';
+import { getGoogleData } from '../googleProfile';
 
 interface SettingsProps {
   initialTab?: 'profile' | 'branch' | 'team' | 'branches';
@@ -20,6 +21,21 @@ export function Settings({ initialTab = 'profile' }: SettingsProps) {
   const [activeSettingsTab, setActiveSettingsTab] = useState<'profile' | 'branch' | 'team' | 'branches'>(initialTab);
   const { members, branches, fetchMembers, fetchBranches, updateMemberRole, deleteMember, createBranch, setProfile } = useAppStore();
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [googleName, setGoogleName] = useState('');
+  useEffect(() => {
+    if (!supabase) return;
+    supabase.auth.getUser().then(({ data }) => {
+      const g = getGoogleData(data?.user);
+      setGoogleName(g.hasGoogle ? g.name : '');
+    });
+  }, []);
+  const useGoogleName = async () => {
+    if (!supabase || !profile || !googleName) return;
+    const { error } = await supabase.from('profiles').update({ full_name: googleName }).eq('id', profile.id);
+    if (error) { setMessage({ type: 'error', text: 'Erro ao atualizar o nome: ' + error.message }); return; }
+    setProfile({ ...profile, full_name: googleName });
+    setMessage({ type: 'success', text: 'Nome atualizado com o da sua conta Google.' });
+  };
   const [newBranchData, setNewBranchData] = useState({ name: '' });
 
   useEffect(() => {
@@ -302,6 +318,11 @@ UPDATE profiles SET role = 'admin' WHERE id IN (
                   <p className="text-xs text-gray-500 uppercase font-black tracking-widest">{profile?.role}</p>
                 </div>
               </div>
+              {googleName && (
+                <button type="button" onClick={useGoogleName} className="sh-btn sh-btn-secondary w-full">
+                  Usar nome da minha conta Google
+                </button>
+              )}
 
               <div className="pt-6 border-t border-gray-50 space-y-3">
                 <div className="space-y-1">
