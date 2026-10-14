@@ -32,18 +32,38 @@ export function Inventory() {
     totalValue: products.reduce((acc, p) => acc + (p.sale_price * p.stock_quantity), 0),
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setPreviewImage(reader.result as string);
+  // Reduz a foto (fotos de celular têm vários MB) antes de guardar no banco
+  const compressImage = (file: File, maxSize = 800): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new window.Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        resolve(canvas.toDataURL('image/jpeg', 0.8));
       };
-      reader.readAsDataURL(file);
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        reject(new Error('Imagem inválida'));
+      };
+      img.src = url;
+    });
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      setPreviewImage(await compressImage(file));
+    } catch {
+      alert('Não foi possível ler essa imagem. Tente outra.');
     }
   };
 
-  const handleSave = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSave = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
     const barcode = barcodeValue.trim();
@@ -63,11 +83,11 @@ export function Inventory() {
       image_url: previewImage || (formData.get('image_url') as string) || `https://picsum.photos/seed/${formData.get('name')}/400/300`,
     };
 
-    if (editingProduct) {
-      updateProduct(editingProduct.id, productData);
-    } else {
-      addProduct(productData);
-    }
+    // Só fecha o formulário se salvou; se der erro, mantém os dados preenchidos
+    const ok = editingProduct
+      ? await updateProduct(editingProduct.id, productData)
+      : await addProduct(productData);
+    if (!ok) return;
     setIsModalOpen(false);
     setEditingProduct(null);
     setPreviewImage(null);
