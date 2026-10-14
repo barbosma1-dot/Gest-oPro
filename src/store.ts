@@ -26,8 +26,8 @@ interface AppState {
   createBranch: (name: string) => Promise<any>;
   reset: () => void;
   
-  addProduct: (product: Omit<Product, 'id' | 'branch_id' | 'created_at'>) => Promise<void>;
-  updateProduct: (id: string, updates: Partial<Product>) => Promise<void>;
+  addProduct: (product: Omit<Product, 'id' | 'branch_id' | 'created_at'>) => Promise<boolean>;
+  updateProduct: (id: string, updates: Partial<Product>) => Promise<boolean>;
   deleteProduct: (id: string) => Promise<void>;
   
   addSale: (sale: Omit<Sale, 'id' | 'branch_id' | 'created_at'>, items: any[]) => Promise<void>;
@@ -252,7 +252,10 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   addProduct: async (product) => {
     const { profile } = get();
-    if (!profile) return;
+    if (!profile) {
+      alert('Seu perfil/filial ainda não foi carregado. Saia e entre de novo no app.');
+      return false;
+    }
 
     const { data, error } = await supabase!
       .from('products')
@@ -263,11 +266,12 @@ export const useAppStore = create<AppState>((set, get) => ({
     if (error) {
       console.error('Erro ao cadastrar produto:', error);
       alert(`Não foi possível salvar o produto.\n\n${error.message}`);
-      return;
+      return false;
     }
     if (data) {
       set((state) => ({ products: [...state.products, data] }));
     }
+    return true;
   },
 
   updateProduct: async (id, updates) => {
@@ -279,11 +283,12 @@ export const useAppStore = create<AppState>((set, get) => ({
     if (error) {
       console.error('Erro ao atualizar produto:', error);
       alert(`Não foi possível atualizar o produto.\n\n${error.message}`);
-      return;
+      return false;
     }
     set((state) => ({
       products: state.products.map((p) => p.id === id ? { ...p, ...updates } : p)
     }));
+    return true;
   },
 
   deleteProduct: async (id) => {
