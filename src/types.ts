@@ -18,8 +18,9 @@ export interface Product {
   id: string;
   branch_id: string;
   name: string;
-  description?: string;
+  description?: string | null;
   image_url?: string;
+  barcode?: string | null;
   cost_price: number;
   sale_price: number;
   stock_quantity: number;
