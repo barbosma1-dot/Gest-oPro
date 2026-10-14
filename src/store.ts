@@ -260,7 +260,12 @@ export const useAppStore = create<AppState>((set, get) => ({
       .select()
       .single();
 
-    if (!error && data) {
+    if (error) {
+      console.error('Erro ao cadastrar produto:', error);
+      alert(`Não foi possível salvar o produto.\n\n${error.message}`);
+      return;
+    }
+    if (data) {
       set((state) => ({ products: [...state.products, data] }));
     }
   },
@@ -271,11 +276,14 @@ export const useAppStore = create<AppState>((set, get) => ({
       .update(updates)
       .eq('id', id);
 
-    if (!error) {
-      set((state) => ({
-        products: state.products.map((p) => p.id === id ? { ...p, ...updates } : p)
-      }));
+    if (error) {
+      console.error('Erro ao atualizar produto:', error);
+      alert(`Não foi possível atualizar o produto.\n\n${error.message}`);
+      return;
     }
+    set((state) => ({
+      products: state.products.map((p) => p.id === id ? { ...p, ...updates } : p)
+    }));
   },
 
   deleteProduct: async (id) => {
