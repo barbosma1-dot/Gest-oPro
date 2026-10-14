@@ -1,6 +1,8 @@
 import React, { useState, useMemo } from 'react';
 import { Modal } from '../kit';
-import { Search, ShoppingCart, Trash2, CreditCard, Banknote, QrCode, ArrowRight, User, Package, Minus, Plus, X } from 'lucide-react';
+import { Search, ShoppingCart, Trash2, CreditCard, Banknote, QrCode, ArrowRight, User, Package, Minus, Plus, X, ScanLine } from 'lucide-react';
+import { BarcodeScanner } from './BarcodeScanner';
+import { findProductByScan } from '../lib/scan';
 import { useAppStore } from '../store';
 import { Product, PaymentMethod } from '../types';
 import { formatCurrency, cn } from '../lib/utils';
@@ -17,9 +19,11 @@ export function POS() {
   const [searchTerm, setSearchTerm] = useState('');
   const [paymentModal, setPaymentModal] = useState(false);
   const [isCartVisible, setIsCartVisible] = useState(false);
+  const [scanOpen, setScanOpen] = useState(false);
+  const [scanFeedback, setScanFeedback] = useState<string | null>(null);
 
   const filteredProducts = products.filter(p => 
-    p.name.toLowerCase().includes(searchTerm.toLowerCase()) && p.stock_quantity > 0
+    (p.name.toLowerCase().includes(searchTerm.toLowerCase()) || (p.barcode ?? '').includes(searchTerm.trim())) && p.stock_quantity > 0
   );
 
   const cartTotal = cart.reduce((acc, item) => acc + (item.product.sale_price * item.quantity), 0);
@@ -36,6 +40,26 @@ export function POS() {
     });
     // Feedback visual ou abrir carrinho no mobile se for o primeiro item?
     // setIsCartVisible(true); 
+  };
+
+  // Leitura contínua: cada código lido entra no carrinho
+  const handleScan = (text: string) => {
+    const product = findProductByScan(text, products);
+    if (!product) {
+      setScanFeedback(`Código ${text} não cadastrado`);
+      return;
+    }
+    if (product.stock_quantity <= 0) {
+      setScanFeedback(`${product.name}: sem estoque`);
+      return;
+    }
+    const inCart = cart.find((i) => i.product.id === product.id)?.quantity ?? 0;
+    if (inCart >= product.stock_quantity) {
+      setScanFeedback(`${product.name}: limite do estoque atingido`);
+      return;
+    }
+    addToCart(product);
+    setScanFeedback(`✓ ${product.name} adicionado`);
   };
 
   const removeFromCart = (productId: string) => {
@@ -109,15 +133,26 @@ export function POS() {
               Carrinho ({totalItemsCount})
             </button>
           </div>
-          <div className="relative">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
-            <input 
-              type="text" 
-              placeholder="Pesquisar produtos..." 
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-11 pr-4 py-2 md:py-3 bg-white border border-gray-200 rounded-2xl focus:ring-2 focus:ring-zinc-800 outline-none shadow-sm"
-            />
+          <div className="flex gap-2">
+            <div className="relative flex-1">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+              <input 
+                type="text" 
+                placeholder="Pesquisar produtos..." 
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full pl-11 pr-4 py-2 md:py-3 bg-white border border-gray-200 rounded-2xl focus:ring-2 focus:ring-zinc-800 outline-none shadow-sm"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => { setScanFeedback(null); setScanOpen(true); }}
+              className="flex items-center gap-2 px-4 bg-zinc-900 text-white rounded-2xl font-bold text-sm"
+              title="Ler código de barras"
+            >
+              <ScanLine size={18} />
+              <span className="hidden sm:inline">Ler código</span>
+            </button>
           </div>
         </div>
 
@@ -221,6 +256,15 @@ export function POS() {
           </button>
         </div>
       </div>
+
+      <BarcodeScanner
+        open={scanOpen}
+        onClose={() => setScanOpen(false)}
+        onDetected={handleScan}
+        continuous
+        feedback={scanFeedback}
+        title={`Ler produtos (${totalItemsCount} no carrinho)`}
+      />
 
       {/* Payment Modal */}
       <Modal

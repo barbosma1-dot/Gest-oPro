@@ -1,10 +1,13 @@
 import React, { useState, useRef } from 'react';
-import { Plus, Search, Filter, Edit2, Trash2, AlertTriangle, Package, DollarSign, BarChart2, Image as ImageIcon, Upload, X } from 'lucide-react';
+import { Plus, Search, Filter, Edit2, Trash2, AlertTriangle, Package, DollarSign, BarChart2, Image as ImageIcon, Upload, X, QrCode, ScanLine } from 'lucide-react';
 import { useAppStore } from '../store';
 import { Product } from '../types';
 import { formatCurrency, cn } from '../lib/utils';
 import { motion } from 'motion/react';
 import { Modal, ModalActions } from '../kit';
+import { BarcodeScanner } from './BarcodeScanner';
+import { ProductQR } from './ProductQR';
+import { findProductByScan, isAppQr } from '../lib/scan';
 
 export function Inventory() {
   const { products, addProduct, updateProduct, deleteProduct } = useAppStore();
@@ -13,10 +16,14 @@ export function Inventory() {
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [qrProduct, setQrProduct] = useState<Product | null>(null);
+  const [scanTarget, setScanTarget] = useState<'form' | 'search' | null>(null);
+  const [barcodeValue, setBarcodeValue] = useState('');
 
   const filteredProducts = products.filter(p => 
     p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    p.category.toLowerCase().includes(searchTerm.toLowerCase())
+    p.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    (p.barcode ?? '').includes(searchTerm.trim())
   );
 
   const stats = {
@@ -39,7 +46,14 @@ export function Inventory() {
   const handleSave = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
+    const barcode = barcodeValue.trim();
+    if (barcode && products.some((p) => p.barcode === barcode && p.id !== editingProduct?.id)) {
+      alert('Já existe outro produto com este código de barras.');
+      return;
+    }
     const productData = {
+      barcode: barcode || null,
+      description: ((formData.get('description') as string) || '').trim() || null,
       name: formData.get('name') as string,
       category: formData.get('category') as string,
       cost_price: parseFloat(formData.get('cost_price') as string),
@@ -62,13 +76,40 @@ export function Inventory() {
   const openEdit = (product: Product) => {
     setEditingProduct(product);
     setPreviewImage(product.image_url || null);
+    setBarcodeValue(product.barcode ?? '');
     setIsModalOpen(true);
   };
 
-  const openNew = () => {
+  const openNew = (barcode = '') => {
     setEditingProduct(null);
     setPreviewImage(null);
+    setBarcodeValue(barcode);
     setIsModalOpen(true);
+  };
+
+  // Resultado da leitura feita pelo botão "Ler código" da busca
+  const handleSearchScan = (text: string) => {
+    const found = findProductByScan(text, products);
+    if (found) {
+      openEdit(found);
+      return;
+    }
+    if (isAppQr(text)) {
+      alert('Este QR Code não corresponde a nenhum produto desta loja.');
+      return;
+    }
+    if (window.confirm(`O código ${text} ainda não está cadastrado.\n\nCadastrar um novo produto com este código?`)) {
+      openNew(text);
+    }
+  };
+
+  // Resultado da leitura feita dentro do formulário do produto
+  const handleFormScan = (text: string) => {
+    if (isAppQr(text)) {
+      alert('Isso é um QR Code do próprio app. Leia o código de barras do produto.');
+      return;
+    }
+    setBarcodeValue(text.trim());
   };
 
   return (
@@ -79,7 +120,7 @@ export function Inventory() {
           <p className="text-gray-500">Gerencie seu catálogo e controle a disponibilidade.</p>
         </div>
         <button 
-          onClick={openNew}
+          onClick={() => openNew()}
           className="flex items-center justify-center gap-2 bg-zinc-900 text-white px-6 py-3 rounded-xl font-bold hover:bg-zinc-800 transition shadow-lg shadow-zinc-300"
         >
           <Plus size={20} />
@@ -124,6 +165,14 @@ export function Inventory() {
             />
           </div>
           <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => setScanTarget('search')}
+              className="flex items-center gap-2 px-4 py-2 border border-gray-200 rounded-lg hover:bg-gray-50 transition font-semibold"
+            >
+              <ScanLine size={18} />
+              Ler código
+            </button>
             <button className="flex items-center gap-2 px-4 py-2 border border-gray-200 rounded-lg hover:bg-gray-50 transition">
               <Filter size={18} />
               Filtrar
@@ -159,6 +208,7 @@ export function Inventory() {
                       <div>
                         <div className="font-bold text-gray-900 line-clamp-1">{product.name}</div>
                         <div className="text-[10px] text-gray-400 font-bold uppercase tracking-tight">Custo: {formatCurrency(product.cost_price)}</div>
+                        {product.barcode && <div className="text-[10px] text-gray-400 font-mono">{product.barcode}</div>}
                       </div>
                     </div>
                   </td>
@@ -183,7 +233,14 @@ export function Inventory() {
                     )}
                   </td>
                   <td className="px-6 py-4 text-right">
-                    <div className="flex justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <div className="flex justify-end gap-1 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
+                      <button
+                        onClick={() => setQrProduct(product)}
+                        className="p-2 hover:bg-zinc-100 text-zinc-900 rounded-xl transition"
+                        title="QR Code"
+                      >
+                        <QrCode size={16} />
+                      </button>
                       <button 
                         onClick={() => openEdit(product)} 
                         className="p-2 hover:bg-zinc-100 text-zinc-900 rounded-xl transition"
@@ -212,7 +269,7 @@ export function Inventory() {
                     <div className="flex flex-col items-center gap-3 text-gray-300">
                       <Package size={48} className="opacity-20" />
                       <p className="italic font-medium text-lg">Nenhum produto encontrado...</p>
-                      <button onClick={openNew} className="text-zinc-900 font-bold hover:underline">Cadastrar o primeiro agora</button>
+                      <button onClick={() => openNew()} className="text-zinc-900 font-bold hover:underline">Cadastrar o primeiro agora</button>
                     </div>
                   </td>
                 </tr>
@@ -284,6 +341,26 @@ export function Inventory() {
                     className="w-full px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-zinc-800" 
                   />
                 </div>
+                <div className="col-span-1 md:col-span-2">
+                  <label className="block text-sm font-semibold text-gray-700 mb-1">Código de barras (opcional)</label>
+                  <div className="flex gap-2">
+                    <input
+                      name="barcode"
+                      value={barcodeValue}
+                      onChange={(e) => setBarcodeValue(e.target.value)}
+                      inputMode="numeric"
+                      placeholder="Digite ou leia com a câmera"
+                      className="flex-1 px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-zinc-800 font-mono"
+                    />
+                    <button type="button" onClick={() => setScanTarget('form')} className="sh-btn sh-btn-secondary">
+                      <ScanLine size={16} /> Ler
+                    </button>
+                  </div>
+                </div>
+                <div className="col-span-1 md:col-span-2">
+                  <label className="block text-sm font-semibold text-gray-700 mb-1">Descrição (opcional)</label>
+                  <textarea name="description" rows={2} defaultValue={editingProduct?.description ?? ''} className="w-full px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-zinc-800" />
+                </div>
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-1 text-red-600">Preço de Custo (R$)</label>
                   <input name="cost_price" type="number" step="0.01" defaultValue={editingProduct?.cost_price} required className="w-full px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-zinc-800" />
@@ -303,6 +380,14 @@ export function Inventory() {
               </div>
         </form>
       </Modal>
+
+      <BarcodeScanner
+        open={scanTarget !== null}
+        onClose={() => setScanTarget(null)}
+        title={scanTarget === 'form' ? 'Ler código de barras' : 'Buscar por código'}
+        onDetected={scanTarget === 'form' ? handleFormScan : handleSearchScan}
+      />
+      <ProductQR product={qrProduct} onClose={() => setQrProduct(null)} />
     </div>
   );
 }
